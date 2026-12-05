@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Apna admin email yahan daalo
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email == "YOUR_EMAIL@gmail.com";
+    }
+
+    match /visits/{visitId} {
+      // Visitor entry bana sakta hai, par khud ko "verified" nahi kar sakta
+      allow create: if request.resource.data.username is string
+                    && request.resource.data.username.size() < 40
+                    && request.resource.data.gender in ['male', 'female']
+                    && request.resource.data.verified == false
+                    && request.resource.data.verifiedAs == null;
+
+      // Visitor apne jawab update kar sakta hai, par username / code / verification nahi badal sakta
+      allow update: if isAdmin() || (
+                       request.resource.data.username == resource.data.username
+                    && request.resource.data.verifyCode == resource.data.verifyCode
+                    && request.resource.data.verified == resource.data.verified
+                    && request.resource.data.verifiedAs == resource.data.verifiedAs
+                  );
+
+      // Visitor sirf apni ek entry (random ID se) padh sakta hai, taaki use pata chale verify hua ya nahi.
+      // Saari entries ki list sirf aap dekh sakte ho.
+      allow get: if true;
+      allow list, delete: if isAdmin();
+    }
+  }
+}
