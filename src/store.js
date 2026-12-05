@@ -147,15 +147,33 @@ export async function removeVisit(id) {
   writeLocal(readLocal().filter((r) => r.id !== id));
 }
 
-// Admin login
+
+const ADMIN_EMAIL = (env.VITE_ADMIN_EMAIL || "nihal_ansh000@gmail.com")
+  .trim()
+  .toLowerCase();
+
 export const adminAuth = {
   watch(cb) {
     if (!isFirebase) {
       cb(sessionStorage.getItem("dilse_admin") === "1");
       return () => {};
     }
-    return onAuthStateChanged(auth, (u) => cb(Boolean(u)));
+
+    return onAuthStateChanged(
+      auth,
+      (user) => {
+        const allowed =
+          user?.email?.toLowerCase() === ADMIN_EMAIL;
+
+        cb(Boolean(allowed));
+      },
+      (error) => {
+        console.error("Admin auth error:", error);
+        cb(false);
+      }
+    );
   },
+
   async login(emailOrPin, password) {
     if (!isFirebase) {
       if (emailOrPin === (env.VITE_DEMO_ADMIN_PIN || "1234")) {
@@ -164,11 +182,34 @@ export const adminAuth = {
       }
       throw new Error("PIN galat hai");
     }
-    await signInWithEmailAndPassword(auth, emailOrPin, password);
+
+    const email = emailOrPin.trim().toLowerCase();
+
+    if (email !== ADMIN_EMAIL) {
+      throw new Error("Ye email admin account nahi hai.");
+    }
+
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    if (credential.user.email?.toLowerCase() !== ADMIN_EMAIL) {
+      await signOut(auth);
+      throw new Error("Unauthorized admin account.");
+    }
+
     return true;
   },
+
   async logout() {
-    if (!isFirebase) { sessionStorage.removeItem("dilse_admin"); return; }
+    if (!isFirebase) {
+      sessionStorage.removeItem("dilse_admin");
+      return;
+    }
+
     await signOut(auth);
   },
 };
+
