@@ -148,7 +148,7 @@ export async function removeVisit(id) {
 }
 
 
-const ADMIN_EMAIL = (env.VITE_ADMIN_EMAIL || "nihal_ansh000@gmail.com")
+const ADMIN_EMAIL = (env.VITE_ADMIN_EMAIL || "nihal.ansh000@gmail.com")
   .trim()
   .toLowerCase();
 
