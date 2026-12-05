@@ -5,7 +5,7 @@ service cloud.firestore {
     // Apna admin email yahan daalo
     function isAdmin() {
       return request.auth != null
-          && request.auth.token.email == "YOUR_EMAIL@gmail.com";
+          && request.auth.token.email == "nihal_ansh000@gmail.com";
     }
 
     match /visits/{visitId} {

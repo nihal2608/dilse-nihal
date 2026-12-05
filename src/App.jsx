@@ -161,7 +161,7 @@ function Entry({ onEnter, onGesture }) {
         }}
       >
         <label htmlFor="name">Tumhara naam</label>
-        <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Jaise: Priya" maxLength={30} />
+        <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Jaise: Aapka Name" maxLength={30} />
 
         <label htmlFor="ig">Instagram username</label>
         <div className="ig-field">
