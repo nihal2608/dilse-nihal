@@ -129,16 +129,29 @@ export async function updateVisit(id, username, patch) {
 
 export async function listVisits() {
   if (isFirebase) {
-    const snap = await getDocs(query(collection(db, "visits"), orderBy("createdAt", "desc")));
+    console.log("Firebase Project:", cfg.projectId);
+    console.log("Admin User:", auth.currentUser?.email);
+
+    const visitsRef = collection(db, "visits");
+
+    const snap = await getDocs(
+      query(visitsRef, orderBy("createdAt", "desc"))
+    );
+
+    console.log("Firestore Documents:", snap.size);
+
     return snap.docs.map((d) => {
       const x = d.data();
+
       return {
-        id: d.id, ...x,
+        id: d.id,
+        ...x,
         createdAt: x.createdAt?.toDate?.().toISOString() ?? null,
         updatedAt: x.updatedAt?.toDate?.().toISOString() ?? null,
       };
     });
   }
+
   return readLocal();
 }
 
